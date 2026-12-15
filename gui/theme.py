@@ -80,8 +80,14 @@ RADIUS_PILL_LG = 22
 RADIUS_THUMB = 10
 RADIUS_MENU = 14
 
-# --- Miniatura (16:9) -----------------------------------------------------
+# --- Miniatura (16:9 e 1:1 para Dois Lados) -------------------------------
 THUMB_SIZE = (169, 95)
+THUMB_SQUARE_SIZE = (95, 95)
+DIVIDER = "#2A3445"
+BADGE_DUP_BG = "#1E2633"
+BADGE_DUP_TEXT = "#94A3B8"
+BADGE_CUSTOM_BG = "#172A42"
+BADGE_CUSTOM_TEXT = "#60A5FA"
 
 
 def rounded_image(img, radius=RADIUS_THUMB):
@@ -231,6 +237,9 @@ class PillOptionMenu(ctk.CTkOptionMenu):
         # CTkToplevel aplica window_scaling sobre geometry(WxH), mas NÃO sobre +X+Y
         pos_x = self.winfo_rootx() + (self.winfo_width() - px_w) // 2
         pos_y = self.winfo_rooty() + self.winfo_height() + round(5 * scale)
+        screen_h = self.winfo_screenheight()
+        if pos_y + px_h > screen_h - 16:
+            pos_y = max(12, self.winfo_rooty() - px_h - round(5 * scale))
 
         popup = ctk.CTkToplevel(self)
         popup.withdraw()

@@ -41,9 +41,24 @@ class App(ctk.CTk):
         
         # Armazena os dados das 3 imagens
         self.images_data = [
-            {"path": "", "mode": "Centralizar", "label_ref": None, "thumb_ref": None, "actions_frame_ref": None, "combo_mode_ref": None},
-            {"path": "", "mode": "Centralizar", "label_ref": None, "thumb_ref": None, "actions_frame_ref": None, "combo_mode_ref": None},
-            {"path": "", "mode": "Centralizar", "label_ref": None, "thumb_ref": None, "actions_frame_ref": None, "combo_mode_ref": None}
+            {
+                "path": "",
+                "path_2": "",
+                "mode": "Centralizar",
+                "title_ref": None,
+                "label_ref": None,
+                "thumb_ref": None,
+                "side2_divider_ref": None,
+                "side2_frame_ref": None,
+                "thumb2_ref": None,
+                "badge2_ref": None,
+                "btn_img2_ref": None,
+                "btn_reset2_ref": None,
+                "label2_ref": None,
+                "actions_frame_ref": None,
+                "combo_mode_ref": None,
+            }
+            for _ in range(3)
         ]
 
         # Papel de parede dinâmico (camada de fundo; deve existir antes dos demais widgets)
@@ -163,28 +178,7 @@ class App(ctk.CTk):
             self.wallpaper.register(card_frame, glass=(T.CARD_BG, T.GLASS_ALPHA))
             self._bind_card_hover(card_frame)
 
-            # 1. Miniatura (Extrema Esquerda, proporção 16:9)
-            lbl_thumb = ctk.CTkLabel(card_frame, text="🖼", font=T.font(30), width=T.THUMB_SIZE[0], height=T.THUMB_SIZE[1],
-                                     fg_color=T.THUMB_BG, text_color=T.TEXT_DISABLED, corner_radius=T.RADIUS_THUMB)
-            lbl_thumb.pack(side="left", padx=18, pady=16)
-
-            # 2. Controles Principais (Centro - Expandido)
-            middle_frame = ctk.CTkFrame(card_frame, fg_color="transparent")
-            middle_frame.pack(side="left", fill="x", expand=True, padx=10, pady=12)
-
-            lbl_title = ctk.CTkLabel(middle_frame, text=f"Arte {i+1}", font=T.font(15, "bold"), text_color=T.TEXT_TITLE)
-            lbl_title.pack(anchor="w", pady=(0, 6))
-
-            btn_img = ctk.CTkButton(middle_frame, text="Escolher Imagem", command=lambda idx=i: self.select_image(idx),
-                                    height=32, corner_radius=T.RADIUS_PILL, font=T.font(12, "bold"),
-                                    fg_color=T.PILL_BUTTON, hover_color=T.PILL_BUTTON_HOVER, text_color="#FFFFFF")
-            btn_img.pack(anchor="w", pady=4)
-
-            lbl_path = ctk.CTkLabel(middle_frame, text="Nenhuma imagem selecionada", text_color=T.TEXT_MUTED,
-                                    font=T.font(12), anchor="w")
-            lbl_path.pack(anchor="w", pady=(6, 0))
-
-            # 3. Configurações da Arte (Extrema Direita)
+            # 3. Configurações da Arte (Extrema Direita — empacotada antes para sempre reservar espaço)
             right_frame = ctk.CTkFrame(card_frame, fg_color="transparent")
             right_frame.pack(side="right", padx=22, pady=12)
 
@@ -193,7 +187,7 @@ class App(ctk.CTk):
 
             combo_mode = T.PillOptionMenu(
                 right_frame,
-                values=["Centralizar", "Cortar", "Redimensionar"],
+                values=["Centralizar", "Cortar", "Redimensionar", "Dois Lados"],
                 command=lambda val, idx=i: self.set_image_mode(val, idx),
                 width=142,
                 height=33,
@@ -231,8 +225,80 @@ class App(ctk.CTk):
                                       command=lambda idx=i: self.remove_image(idx))
             btn_clear.pack(side="left")
 
+            # 1. Miniatura Lado 1 (Extrema Esquerda; 16:9 padrão ou 1:1 no modo Dois Lados)
+            lbl_thumb = ctk.CTkLabel(card_frame, text="🖼", font=T.font(30), width=T.THUMB_SIZE[0], height=T.THUMB_SIZE[1],
+                                     fg_color=T.THUMB_BG, text_color=T.TEXT_DISABLED, corner_radius=T.RADIUS_THUMB)
+            lbl_thumb.pack(side="left", padx=(18, 12), pady=16)
+
+            # 2. Controles Principais Lado 1 (Centro - Expandido)
+            middle_frame = ctk.CTkFrame(card_frame, fg_color="transparent")
+            middle_frame.pack(side="left", fill="x", expand=True, padx=(4, 8), pady=12)
+
+            lbl_title = ctk.CTkLabel(middle_frame, text=f"Arte {i+1}", font=T.font(15, "bold"), text_color=T.TEXT_TITLE)
+            lbl_title.pack(anchor="w", pady=(0, 6))
+
+            btn_img = ctk.CTkButton(middle_frame, text="Escolher Imagem", command=lambda idx=i: self.select_image(idx),
+                                    height=32, corner_radius=T.RADIUS_PILL, font=T.font(12, "bold"),
+                                    fg_color=T.PILL_BUTTON, hover_color=T.PILL_BUTTON_HOVER, text_color="#FFFFFF")
+            btn_img.pack(anchor="w", pady=4)
+
+            lbl_path = ctk.CTkLabel(middle_frame, text="Nenhuma imagem selecionada", text_color=T.TEXT_MUTED,
+                                    font=T.font(12), anchor="w")
+            lbl_path.pack(anchor="w", pady=(6, 0))
+
+            # 2b. Campo do Lado 2 (exibido apenas no modo "Dois Lados")
+            side2_divider = ctk.CTkFrame(card_frame, width=1, fg_color=T.DIVIDER, corner_radius=0)
+
+            side2_frame = ctk.CTkFrame(card_frame, fg_color="transparent")
+
+            lbl_thumb2 = ctk.CTkLabel(side2_frame, text="🖼", font=T.font(26),
+                                      width=T.THUMB_SQUARE_SIZE[0], height=T.THUMB_SQUARE_SIZE[1],
+                                      fg_color=T.THUMB_BG, text_color=T.TEXT_DISABLED, corner_radius=T.RADIUS_THUMB)
+            lbl_thumb2.pack(side="left", padx=(0, 12), pady=4)
+
+            side2_controls = ctk.CTkFrame(side2_frame, fg_color="transparent")
+            side2_controls.pack(side="left", fill="x", expand=True)
+
+            side2_header = ctk.CTkFrame(side2_controls, fg_color="transparent")
+            side2_header.pack(anchor="w", pady=(0, 6))
+
+            lbl_title2 = ctk.CTkLabel(side2_header, text="Lado 2", font=T.font(14, "bold"), text_color=T.TEXT_TITLE)
+            lbl_title2.pack(side="left")
+
+            lbl_badge2 = ctk.CTkLabel(side2_header, text="Duplicada", font=T.font(10, "bold"),
+                                      fg_color=T.BADGE_DUP_BG, text_color=T.BADGE_DUP_TEXT,
+                                      corner_radius=8, padx=7, pady=1)
+            lbl_badge2.pack(side="left", padx=(8, 0))
+
+            side2_btns = ctk.CTkFrame(side2_controls, fg_color="transparent")
+            side2_btns.pack(anchor="w", pady=4)
+
+            btn_img2 = ctk.CTkButton(side2_btns, text="Trocar Imagem",
+                                     command=lambda idx=i: self.select_second_image(idx),
+                                     height=32, corner_radius=T.RADIUS_PILL, font=T.font(12, "bold"),
+                                     fg_color=T.PILL_BUTTON, hover_color=T.PILL_BUTTON_HOVER, text_color="#FFFFFF")
+            btn_img2.pack(side="left")
+
+            btn_reset2 = T.CircleIconButton(side2_btns, text="↺", width=32, height=32, corner_radius=16,
+                                            font=T.font(14, "bold"),
+                                            fg_color=T.SECONDARY, hover_color=T.SECONDARY_HOVER,
+                                            text_color=T.TEXT_ON_SECONDARY,
+                                            command=lambda idx=i: self.reset_second_image(idx))
+
+            lbl_path2 = ctk.CTkLabel(side2_controls, text="Duplicará o Lado 1", text_color=T.TEXT_MUTED,
+                                     font=T.font(12), anchor="w")
+            lbl_path2.pack(anchor="w", pady=(6, 0))
+
+            self.images_data[i]["title_ref"] = lbl_title
             self.images_data[i]["label_ref"] = lbl_path
             self.images_data[i]["thumb_ref"] = lbl_thumb
+            self.images_data[i]["side2_divider_ref"] = side2_divider
+            self.images_data[i]["side2_frame_ref"] = side2_frame
+            self.images_data[i]["thumb2_ref"] = lbl_thumb2
+            self.images_data[i]["badge2_ref"] = lbl_badge2
+            self.images_data[i]["btn_img2_ref"] = btn_img2
+            self.images_data[i]["btn_reset2_ref"] = btn_reset2
+            self.images_data[i]["label2_ref"] = lbl_path2
             self.images_data[i]["actions_frame_ref"] = actions_frame
             self.images_data[i]["combo_mode_ref"] = combo_mode
 
@@ -752,94 +818,169 @@ class App(ctk.CTk):
         self.lbl_icc.configure(text="Nenhum perfil selecionado")
         self.btn_clear_icc.pack_forget()
 
-    def _set_thumbnail(self, index, filepath):
-        """Gera a miniatura com cantos arredondados e a exibe no card."""
-        with Image.open(filepath) as img:
-            img_copy = img.copy()
-            img_copy.thumbnail(T.THUMB_SIZE, Image.Resampling.LANCZOS)
-            img_copy = T.rounded_image(img_copy)
-            # CTkImage garante uma renderização bonita e fácil de atualizar
-            thumb_tk = ctk.CTkImage(light_image=img_copy, dark_image=img_copy, size=(img_copy.width, img_copy.height))
-            self.images_data[index]["thumb_ref"].configure(image=thumb_tk, text="")
+    @staticmethod
+    def _truncate_name(filename, max_len=28):
+        if len(filename) <= max_len:
+            return filename
+        stem, ext = os.path.splitext(filename)
+        keep = max(4, max_len - len(ext) - 1)
+        return f"{stem[:keep]}…{ext}"
+
+    def _render_thumbnail(self, label_widget, filepath, target_size):
+        """Gera a miniatura com cantos arredondados e a exibe no label informado."""
+        if filepath and os.path.exists(filepath):
+            try:
+                with Image.open(filepath) as img:
+                    img_copy = img.copy()
+                    img_copy.thumbnail(target_size, Image.Resampling.LANCZOS)
+                    img_copy = T.rounded_image(img_copy)
+                    thumb_tk = ctk.CTkImage(
+                        light_image=img_copy,
+                        dark_image=img_copy,
+                        size=(img_copy.width, img_copy.height),
+                    )
+                    label_widget.configure(width=target_size[0], height=target_size[1], image=thumb_tk, text="")
+                    label_widget._thumb_ref = thumb_tk
+                    return
+            except Exception as e:
+                print(f"Erro ao carregar miniatura: {e}")
+
+        label_widget.configure(width=target_size[0], height=target_size[1], image="", text="🖼")
+        label_widget._thumb_ref = None
+
+    def _slot_has_image(self, data):
+        return bool(data["path"] or (data["mode"] == "Dois Lados" and data["path_2"]))
+
+    def _refresh_card_ui(self, index):
+        """Sincroniza miniaturas, textos, visibilidade do Lado 2 e botões de ação de um card."""
+        data = self.images_data[index]
+        is_dual = (data["mode"] == "Dois Lados")
+        path1 = data["path"]
+        path2 = data["path_2"]
+        has_any = self._slot_has_image(data)
+
+        # --- Lado 1 ---
+        thumb1_size = T.THUMB_SQUARE_SIZE if is_dual else T.THUMB_SIZE
+        self._render_thumbnail(data["thumb_ref"], path1, thumb1_size)
+
+        data["title_ref"].configure(text=f"Arte {index + 1} · Lado 1" if is_dual else f"Arte {index + 1}")
+        if path1:
+            data["label_ref"].configure(text=self._truncate_name(os.path.basename(path1), 22 if is_dual else 40))
+        else:
+            data["label_ref"].configure(text="Nenhuma imagem selecionada")
+
+        # --- Lado 2 (somente no modo "Dois Lados") ---
+        if is_dual:
+            if not data["side2_divider_ref"].winfo_manager():
+                data["side2_divider_ref"].pack(side="left", fill="y", padx=(4, 14), pady=18)
+            if not data["side2_frame_ref"].winfo_manager():
+                data["side2_frame_ref"].pack(side="left", fill="x", expand=True, padx=(0, 8), pady=12)
+
+            is_custom2 = bool(path2)
+            eff_path2 = path2 if is_custom2 else path1
+            self._render_thumbnail(data["thumb2_ref"], eff_path2, T.THUMB_SQUARE_SIZE)
+
+            if is_custom2:
+                data["badge2_ref"].configure(
+                    text="Diferente",
+                    fg_color=T.BADGE_CUSTOM_BG,
+                    text_color=T.BADGE_CUSTOM_TEXT,
+                )
+                data["btn_img2_ref"].configure(text="Trocar Imagem")
+                data["label2_ref"].configure(text=self._truncate_name(os.path.basename(path2), 22))
+                if not data["btn_reset2_ref"].winfo_manager():
+                    data["btn_reset2_ref"].pack(side="left", padx=(6, 0))
+            else:
+                data["badge2_ref"].configure(
+                    text="Duplicada",
+                    fg_color=T.BADGE_DUP_BG,
+                    text_color=T.BADGE_DUP_TEXT,
+                )
+                data["btn_img2_ref"].configure(text="Trocar Imagem" if path1 else "Escolher Imagem")
+                data["label2_ref"].configure(text="Mesma do Lado 1" if path1 else "Duplicará o Lado 1")
+                data["btn_reset2_ref"].pack_forget()
+        else:
+            data["side2_divider_ref"].pack_forget()
+            data["side2_frame_ref"].pack_forget()
+
+        # --- Botões de ação (Duplicar / Limpar) ---
+        if has_any:
+            if not data["actions_frame_ref"].winfo_manager():
+                data["actions_frame_ref"].pack(anchor="e")
+        else:
+            data["actions_frame_ref"].pack_forget()
+
+        self.update_clear_all_state()
 
     def select_image(self, index):
+        is_dual = (self.images_data[index]["mode"] == "Dois Lados")
+        title = f"Selecione o Lado 1 da Arte {index+1}" if is_dual else f"Selecione a Arte {index+1}"
         filepath = filedialog.askopenfilename(
-            title=f"Selecione a Arte {index+1}",
+            title=title,
             filetypes=[("Imagens", "*.png *.jpg *.jpeg *.tif *.tiff *.bmp"), ("Todos os arquivos", "*.*")]
         )
         if filepath:
             self.images_data[index]["path"] = filepath
-            filename = os.path.basename(filepath)
-            self.images_data[index]["label_ref"].configure(text=filename)
-            
-            # Força o reset para "Centralizar" ao escolher/substituir a imagem
-            self.images_data[index]["mode"] = "Centralizar"
-            if self.images_data[index]["combo_mode_ref"]:
-                self.images_data[index]["combo_mode_ref"].set("Centralizar")
 
-            # Gera a miniatura (Thumbnail)
-            try:
-                self._set_thumbnail(index, filepath)
-                
-                # Exibe os botões de ação da imagem (Limpar e Duplicar)
-                self.images_data[index]["actions_frame_ref"].pack(anchor="e")
-                
-                self.update_clear_all_state()
-            except Exception as e:
-                print(f"Erro ao carregar miniatura: {e}")
+            # Preserva "Dois Lados" se já estiver ativo; nos demais modos reseta para "Centralizar"
+            if not is_dual:
+                self.images_data[index]["mode"] = "Centralizar"
+                if self.images_data[index]["combo_mode_ref"]:
+                    self.images_data[index]["combo_mode_ref"].set("Centralizar")
+
+            self._refresh_card_ui(index)
+
+    def select_second_image(self, index):
+        filepath = filedialog.askopenfilename(
+            title=f"Selecione o Lado 2 da Arte {index+1}",
+            filetypes=[("Imagens", "*.png *.jpg *.jpeg *.tif *.tiff *.bmp"), ("Todos os arquivos", "*.*")]
+        )
+        if filepath:
+            self.images_data[index]["path_2"] = filepath
+            self._refresh_card_ui(index)
+
+    def reset_second_image(self, index):
+        """Volta o Lado 2 para o comportamento padrão (duplicar o Lado 1)."""
+        self.images_data[index]["path_2"] = ""
+        self._refresh_card_ui(index)
 
     def remove_image(self, index):
-        """Remove a imagem do bloco selecionado e esconde os botões de ação."""
+        """Remove a(s) imagem(ns) do bloco selecionado e esconde os botões de ação."""
         self.images_data[index]["path"] = ""
-        self.images_data[index]["label_ref"].configure(text="Nenhuma imagem selecionada")
-        self.images_data[index]["thumb_ref"].configure(image="", text="🖼")
-        self.images_data[index]["actions_frame_ref"].pack_forget()
-        
-        # Reseta o modo para "Centralizar" ao limpar
+        self.images_data[index]["path_2"] = ""
         self.images_data[index]["mode"] = "Centralizar"
         if self.images_data[index]["combo_mode_ref"]:
             self.images_data[index]["combo_mode_ref"].set("Centralizar")
-            
-        self.update_clear_all_state()
+        self._refresh_card_ui(index)
 
     def duplicate_image(self, index):
-        """Duplica a imagem para um slot livre, ou para o slot logo abaixo caso não haja livres."""
+        """Duplica a imagem (e o Lado 2, se houver) para um slot livre ou para o slot logo abaixo."""
         current_data = self.images_data[index]
-        if not current_data["path"]:
+        if not self._slot_has_image(current_data):
             return
 
         # Verifica slot livre
         target_index = -1
         for i in range(3):
-            if not self.images_data[i]["path"]:
+            if not self._slot_has_image(self.images_data[i]):
                 target_index = i
                 break
-        
+
         # Sem slot livre, copia para o slot abaixo
         if target_index == -1:
             target_index = (index + 1) % 3
 
-        # Executa a duplicação
-        target_path = current_data["path"]
-        self.images_data[target_index]["path"] = target_path
-        self.images_data[target_index]["label_ref"].configure(text=os.path.basename(target_path))
-        
-        # Duplica também o modo de encaixe
-        target_mode = current_data["mode"]
-        self.images_data[target_index]["mode"] = target_mode
+        self.images_data[target_index]["path"] = current_data["path"]
+        self.images_data[target_index]["path_2"] = current_data["path_2"]
+        self.images_data[target_index]["mode"] = current_data["mode"]
         if self.images_data[target_index]["combo_mode_ref"]:
-            self.images_data[target_index]["combo_mode_ref"].set(target_mode)
+            self.images_data[target_index]["combo_mode_ref"].set(current_data["mode"])
 
-        try:
-            self._set_thumbnail(target_index, target_path)
-            self.images_data[target_index]["actions_frame_ref"].pack(anchor="e")
-            self.update_clear_all_state()
-        except Exception as e:
-            print(f"Erro ao duplicar miniatura: {e}")
+        self._refresh_card_ui(target_index)
 
     def update_clear_all_state(self):
         """Ativa ou desativa o botão de limpar tudo com base nas imagens."""
-        has_image = any(item["path"] != "" for item in self.images_data)
+        has_image = any(self._slot_has_image(item) for item in self.images_data)
         self.btn_clear_all.configure(state="normal" if has_image else "disabled")
 
     def clear_all_images(self):
@@ -849,11 +990,12 @@ class App(ctk.CTk):
 
     def set_image_mode(self, value, index):
         self.images_data[index]["mode"] = value
+        self._refresh_card_ui(index)
 
     def generate_preview(self):
         # Validações antes de processar
 
-        has_image = any(item["path"] for item in self.images_data)
+        has_image = any(self._slot_has_image(item) for item in self.images_data)
         if not has_image:
             messagebox.showwarning("Aviso", "Por favor, selecione pelo menos uma imagem para montagem.")
             return
