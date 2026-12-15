@@ -9,14 +9,26 @@ Histórico (reconstruído a partir dos commits que alteraram o executável):
     1.3.0  - Novo design Dark Glassmorphism, modal de notas da versão e seletor pílula
     1.3.1  - Suporte a rolagem por Touchpad, abertura instantânea das notas e foco sempre à frente
     1.3.2  - Novo modal de atualização com texto completo rolável das notas da release
-    1.3.4  - (atual)  Limpeza automática da pasta temporária (temp) ao fechar o programa
+    1.3.4  - Limpeza automática da pasta temporária (temp) ao fechar o programa
+    1.5    - (atual)  Novo modo "Dois Lados" (duplicar ou trocar Lado 2) e correção da janela de prévia maximizada
 """
 
-VERSION = "1.3.4"
+VERSION = "1.5"
 GITHUB_REPO = "niellzinhow/OpenMug-Studio"
 
 # Notas embutidas da versão atual (abertura instantânea e fallback caso o GitHub esteja instável)
-RELEASE_NOTES = """## Novidades (v1.3.4)
+RELEASE_NOTES = """## Novidades (v1.5)
+
+- **Novo modo "Dois Lados":** adicionado ao menu de encaixe de cada arte, ideal para imagens quadradas ou de apenas um lado da caneca.
+  - Posiciona o **Lado 1** na extremidade esquerda e o **Lado 2** na extremidade direita da faixa de 20 cm, mantendo o centro em branco quando o formato não cobre toda a largura.
+  - Habilita o segundo campo de imagem no card: por padrão duplica automaticamente a imagem do Lado 1, podendo ser trocada por uma imagem diferente a qualquer momento (ou revertida com o botão `↺`).
+  - Compatível com os botões **Duplicar** e **Limpar** do card, além de compor automaticamente PNGs transparentes sobre fundo branco.
+
+## Correções (v1.5)
+
+- **Janela de Prévia maximizada em qualquer tela:** corrigido o problema em que a pré-visualização abria maior que a tela ou atrás da barra de tarefas em escalas de DPI (125%, 150%, etc.). Agora ela abre maximizada na área útil real do monitor e ajusta a folha A4 dinamicamente em qualquer resolução.
+
+## Novidades Anteriores (v1.3.4)
 
 - **Limpeza automática da pasta temporária:** ao fechar o programa, todos os arquivos temporários gerados em `temp/` são removidos automaticamente.
 
